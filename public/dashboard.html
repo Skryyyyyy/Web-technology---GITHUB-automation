@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - GitHub Automation & Alert</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard">
+          <i class="fab fa-github me-2"></i> GitHub Automation
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link active" href="/dashboard">
+                <i class="fas fa-home"></i> Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/automation">
+                <i class="fas fa-project-diagram"></i> Workflows
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/logs">
+                <i class="fas fa-list"></i> Logs
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/auth/logout">
+                <i class="fas fa-sign-out-alt"></i> Logout
+              </a>
+            </li>
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                id="userDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+              >
+                <img
+                  id="userAvatar"
+                  src=""
+                  alt="Avatar"
+                  class="rounded-circle"
+                  width="30"
+                  height="30"
+                />
+                <span id="userName"></span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <a class="dropdown-item" href="/auth/logout"
+                    ><i class="fas fa-sign-out-alt me-2"></i>Logout</a
+                  >
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+      <!-- User Info & Stats Overview -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <div class="card stat-card">
+            <div class="card-body text-center">
+              <i class="fas fa-folder stat-icon text-primary"></i>
+              <h3 id="totalRepos" class="mt-2">0</h3>
+              <p class="text-muted mb-0">Repositories</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card stat-card">
+            <div class="card-body text-center">
+              <i class="fas fa-code-branch stat-icon text-success"></i>
+              <h3 id="totalCommits" class="mt-2">0</h3>
+              <p class="text-muted mb-0">Total Commits</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card stat-card">
+            <div class="card-body text-center">
+              <i class="fab fa-discord stat-icon text-info"></i>
+              <h3 id="totalAlerts" class="mt-2">0</h3>
+              <p class="text-muted mb-0">Alerts Sent</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card stat-card">
+            <div class="card-body text-center">
+              <button id="testDiscordBtn" class="btn btn-sm btn-primary mb-2">
+                <i class="fab fa-discord me-1"></i> Test Alert
+              </button>
+              <p class="text-muted mb-0 small">Test Discord Webhook</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Repositories Section -->
+      <div class="row mb-4" id="repos">
+        <div class="col-12">
+          <div class="card">
+            <div
+              class="card-header d-flex justify-content-between align-items-center"
+            >
+              <h5 class="mb-0">
+                <i class="fas fa-folder me-2"></i>Your Repositories
+              </h5>
+              <button
+                id="refreshReposBtn"
+                class="btn btn-sm btn-outline-primary"
+              >
+                <i class="fas fa-sync-alt"></i> Refresh
+              </button>
+            </div>
+            <div class="card-body">
+              <div id="reposLoading" class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Loading repositories...</p>
+              </div>
+              <div id="reposContainer" class="row d-none"></div>
+              <div id="reposError" class="alert alert-danger d-none"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Commits Section -->
+      <div class="row mb-4" id="commits">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="fas fa-code-branch me-2"></i>Commit History
+              </h5>
+            </div>
+            <div class="card-body">
+              <div id="commitsPlaceholder" class="text-center text-muted py-5">
+                <i class="fas fa-code-branch fa-3x mb-3"></i>
+                <p>Select a repository to view commits</p>
+              </div>
+              <div id="commitsLoading" class="text-center py-5 d-none">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Loading commits...</p>
+              </div>
+              <div id="commitsContainer" class="d-none">
+                <div
+                  class="d-flex justify-content-between align-items-center mb-3"
+                >
+                  <h6 id="selectedRepoName" class="mb-0"></h6>
+                  <button id="syncCommitsBtn" class="btn btn-sm btn-success">
+                    <i class="fas fa-sync-alt"></i> Sync Commits
+                  </button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Author</th>
+                        <th>Message</th>
+                        <th>Date</th>
+                        <th>Commit ID</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="commitsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistics Chart Section -->
+      <div class="row mb-4" id="stats">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="fas fa-chart-bar me-2"></i>Commits by Repository
+              </h5>
+            </div>
+            <div class="card-body">
+              <canvas id="repoChart"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="fas fa-chart-line me-2"></i>Commits Over Time
+              </h5>
+            </div>
+            <div class="card-body">
+              <canvas id="timeChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert Logs -->
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="fab fa-discord me-2"></i>Discord Alert Logs
+              </h5>
+            </div>
+            <div class="card-body">
+              <div id="alertsLoading" class="text-center py-3">
+                <div
+                  class="spinner-border spinner-border-sm text-primary"
+                  role="status"
+                ></div>
+              </div>
+              <div id="alertsContainer" class="d-none">
+                <div class="table-responsive">
+                  <table class="table table-sm">
+                    <thead>
+                      <tr>
+                        <th>Repository</th>
+                        <th>Commit Message</th>
+                        <th>Author</th>
+                        <th>Sent At</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="alertsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+      <div id="notificationToast" class="toast" role="alert">
+        <div class="toast-header">
+          <strong class="me-auto">Notification</strong>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="toast"
+          ></button>
+        </div>
+        <div class="toast-body"></div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
