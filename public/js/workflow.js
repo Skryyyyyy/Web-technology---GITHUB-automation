@@ -33,6 +33,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   console.log("✅ Workflows Loaded");
   setupKeyboardShortcuts();
   console.log("✅ Keyboard Shortcuts Setup");
+
+  // Create demo workflow: Star trigger -> Console action
+  createDemoWorkflow();
 });
 
 // Check authentication
@@ -298,6 +301,7 @@ function renderNode(node) {
   const nodeEl = document.createElement("div");
   nodeEl.className = `workflow-node ${node.type}`;
   nodeEl.id = node.id;
+  nodeEl.setAttribute("data-subtype", node.subtype);
   nodeEl.style.left = `${node.position.x}px`;
   nodeEl.style.top = `${node.position.y}px`;
 
@@ -309,11 +313,18 @@ function renderNode(node) {
     if (node.subtype === "commit") icon = "fa-code-branch";
     if (node.subtype === "push") icon = "fa-upload";
     if (node.subtype === "pull_request") icon = "fa-code-branch";
+    if (node.subtype === "star") icon = "fa-star";
+    if (node.subtype === "fork") icon = "fa-code-fork";
+    if (node.subtype === "issue") icon = "fa-exclamation-circle";
+    if (node.subtype === "release") icon = "fa-tag";
     title = node.subtype.replace("_", " ").toUpperCase();
   } else if (node.type === "action") {
     if (node.subtype === "discord_alert") icon = "fab fa-discord";
     if (node.subtype === "email") icon = "fa-envelope";
     if (node.subtype === "webhook") icon = "fa-link";
+    if (node.subtype === "console") icon = "fa-terminal";
+    if (node.subtype === "slack") icon = "fab fa-slack";
+    if (node.subtype === "teams") icon = "fab fa-microsoft";
     title = node.subtype.replace("_", " ").toUpperCase();
   }
 
@@ -1315,4 +1326,31 @@ if (localStorage.getItem("darkMode") === "enabled") {
   if (btn) {
     btn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
   }
+}
+
+// Create demo workflow
+function createDemoWorkflow() {
+  console.log("🎨 Creating demo workflow...");
+
+  // Hide empty canvas message
+  const emptyCanvas = document.querySelector(".empty-canvas");
+  if (emptyCanvas) emptyCanvas.style.display = "none";
+
+  // Create Star trigger node
+  const starNode = createNode("trigger", "star", 200, 150);
+
+  // Create Console action node
+  const consoleNode = createNode("action", "console", 500, 150);
+
+  // Connect them
+  if (starNode && consoleNode) {
+    connections.push({
+      id: `connection-${Date.now()}`,
+      from: starNode.id,
+      to: consoleNode.id,
+    });
+    renderConnections();
+  }
+
+  console.log("✅ Demo workflow created: Star ⭐ → Console 📝");
 }

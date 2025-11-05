@@ -49,24 +49,107 @@
 
       .workflow-container {
         display: flex;
-        height: calc(100vh - 180px);
-        gap: 20px;
+        height: calc(100vh - 160px);
+        gap: 0;
         overflow: hidden;
+        position: relative;
       }
 
       .nodes-palette {
         width: 280px;
         background: white;
-        border-radius: 10px;
-        padding: 20px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border-right: 1px solid #e5e7eb;
+        padding: 16px;
         overflow-y: auto;
         flex-shrink: 0;
         max-height: 100%;
+        transition: all 0.3s ease;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .nodes-palette.collapsed {
+        width: 60px;
+        padding: 20px 8px;
+      }
+
+      .nodes-palette.collapsed .node-category h6,
+      .nodes-palette.collapsed .node-item strong,
+      .nodes-palette.collapsed .node-item p,
+      .nodes-palette.collapsed h5,
+      .nodes-palette.collapsed .palette-search {
+        display: none;
+      }
+
+      .palette-search {
+        position: sticky;
+        top: 0;
+        background: white;
+        padding-bottom: 12px;
+        z-index: 10;
+      }
+
+      .palette-search input {
+        width: 100%;
+        padding: 8px 12px 8px 36px;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        font-size: 13px;
+        transition: all 0.2s;
+      }
+
+      .palette-search input:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+
+      .palette-search i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        font-size: 14px;
+      }
+
+      .palette-content {
+        flex: 1;
+        overflow-y: auto;
+      }
+
+      .sidebar-toggle {
+        position: absolute;
+        top: 10px;
+        right: -12px;
+        width: 24px;
+        height: 24px;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 1000;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s;
+      }
+
+      .sidebar-toggle:hover {
+        background: #f3f4f6;
+        transform: scale(1.1);
       }
 
       .node-category {
         margin-bottom: 20px;
+        border: none;
+      }
+
+      .node-category:last-child {
+        margin-bottom: 0;
+        border-bottom: none;
       }
 
       .node-category h6 {
@@ -77,20 +160,23 @@
       }
 
       .node-item {
-        padding: 12px;
-        background: #f8f9fa;
-        border: 2px dashed #dee2e6;
+        padding: 10px 12px;
+        background: white;
+        border: 1px solid #e5e7eb;
         border-radius: 8px;
-        margin-bottom: 10px;
+        margin-bottom: 6px;
         cursor: grab;
-        transition: all 0.3s;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
       }
 
       .node-item:hover {
-        background: #e9ecef;
-        border-color: #0366d6;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        background: #f9fafb;
+        border-color: #3b82f6;
+        transform: translateX(4px);
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
       }
 
       .node-item:active {
@@ -98,28 +184,51 @@
       }
 
       .node-item i {
-        margin-right: 8px;
-        font-size: 18px;
+        font-size: 16px;
+        width: 20px;
+        text-align: center;
+      }
+
+      .node-item-content {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .node-item strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #1f2937;
+      }
+
+      .node-item p {
+        font-size: 11px;
+        color: #6b7280;
+        margin: 0;
       }
 
       .canvas-area {
         flex: 1;
-        background: #fafafa;
-        border-radius: 10px;
+        background: #ffffff;
         position: relative;
         overflow: hidden;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        border: 1px solid #e0e0e0;
         min-width: 0;
         height: 100%;
+        cursor: grab;
+      }
+
+      .canvas-area.panning {
+        cursor: grabbing;
+      }
+
+      .canvas-area.adding-node {
+        cursor: crosshair;
       }
 
       .canvas-bg {
         width: 100%;
         height: 100%;
-        background-image: 
-          linear-gradient(#e5e5e5 1px, transparent 1px),
-          linear-gradient(90deg, #e5e5e5 1px, transparent 1px);
+        background-image: radial-gradient(circle, #d1d5db 1px, transparent 1px);
         background-size: 20px 20px;
         position: absolute;
         top: 0;
@@ -149,32 +258,37 @@
       }
 
       .canvas-control-btn {
-        width: 40px;
-        height: 40px;
+        width: 36px;
+        height: 36px;
         background: white;
-        border: 1px solid #dee2e6;
-        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
         transition: all 0.2s;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        color: #6b7280;
+        font-size: 14px;
       }
 
       .canvas-control-btn:hover {
-        background: #0366d6;
-        color: white;
-        transform: scale(1.1);
+        background: #f3f4f6;
+        color: #3b82f6;
+        border-color: #3b82f6;
       }
 
       .zoom-level {
         background: white;
-        padding: 5px 10px;
+        padding: 6px 12px;
         border-radius: 6px;
         font-size: 12px;
         text-align: center;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+        color: #6b7280;
+        font-weight: 500;
       }
 
       .minimap {
@@ -197,8 +311,7 @@
       .canvas-bg {
         width: 100%;
         height: 100%;
-        background-image: 
-          linear-gradient(#e5e5e5 1px, transparent 1px),
+        background-image: linear-gradient(#e5e5e5 1px, transparent 1px),
           linear-gradient(90deg, #e5e5e5 1px, transparent 1px);
         background-size: 20px 20px;
         position: absolute;
@@ -220,68 +333,267 @@
 
       .workflow-node {
         position: absolute;
-        min-width: 180px;
+        min-width: 200px;
+        max-width: 220px;
         background: white;
-        border: 2px solid #dee2e6;
-        border-radius: 10px;
-        padding: 15px;
+        border: 2px solid #d1d5db;
+        border-radius: 16px;
+        padding: 0;
         cursor: move;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
         z-index: 10;
+        transition: all 0.2s ease;
+        overflow: visible;
       }
 
       .workflow-node.trigger {
-        border-color: #28a745;
-        background: linear-gradient(135deg, #e8f5e9 0%, #ffffff 100%);
+        border-color: #d1d5db;
+      }
+
+      .workflow-node.trigger[data-subtype="star"] {
+        border-color: #d1d5db;
       }
 
       .workflow-node.action {
-        border-color: #0366d6;
-        background: linear-gradient(135deg, #e3f2fd 0%, #ffffff 100%);
+        border-color: #d1d5db;
       }
 
       .workflow-node.condition {
-        border-color: #ffc107;
-        background: linear-gradient(135deg, #fff8e1 0%, #ffffff 100%);
+        border-color: #d1d5db;
       }
 
       .workflow-node:hover {
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        transform: translateY(-2px);
+      }
+
+      .workflow-node:hover .node-actions {
+        opacity: 1;
+      }
+
+      .workflow-node:hover .add-node-btn {
+        opacity: 1;
+      }
+
+      .workflow-node.selected {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+      }
+
+      .node-actions {
+        position: absolute;
+        top: -36px;
+        right: 8px;
+        display: flex;
+        gap: 6px;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+
+      .node-action-btn {
+        width: 28px;
+        height: 28px;
+        background: white;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 12px;
+        color: #6b7280;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s;
+      }
+
+      .node-action-btn:hover {
+        background: #f3f4f6;
+        color: #3b82f6;
+        border-color: #3b82f6;
+      }
+
+      .node-action-btn.delete:hover {
+        background: #fef2f2;
+        color: #ef4444;
+        border-color: #ef4444;
+      }
+
+      .add-node-btn {
+        position: absolute;
+        right: -35px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 36px;
+        height: 36px;
+        background: white;
+        border: 2px solid #d1d5db;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0;
+        transition: all 0.2s;
+        z-index: 100;
+        color: #6b7280;
+        font-size: 16px;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      }
+
+      .add-node-btn:hover {
+        transform: translateY(-50%) scale(1.1);
+        border-color: #3b82f6;
+        color: #3b82f6;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+      }
+
+      .add-node-btn i {
+        font-size: 14px;
       }
 
       .node-header {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        margin-bottom: 10px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid #dee2e6;
+        gap: 12px;
+        padding: 14px 16px;
+        background: white;
+        border-bottom: none;
+        border-radius: 14px 14px 0 0;
+      }
+
+      .node-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+
+      .workflow-node.trigger .node-icon {
+        background: #f0fdf4;
+        color: #22c55e;
+      }
+
+      .workflow-node.action .node-icon {
+        background: #eff6ff;
+        color: #3b82f6;
+      }
+
+      .workflow-node.condition .node-icon {
+        background: #fef3c7;
+        color: #f59e0b;
       }
 
       .node-title {
+        flex: 1;
         font-weight: 600;
         font-size: 14px;
-        display: flex;
-        align-items: center;
+        color: #111827;
+        letter-spacing: -0.01em;
       }
 
-      .node-title i {
-        margin-right: 8px;
+      .node-subtitle {
+        font-size: 12px;
+        color: #6b7280;
+        font-weight: 400;
+        margin-top: 2px;
       }
 
-      .node-delete {
-        cursor: pointer;
-        color: #dc3545;
-        font-size: 18px;
+      .node-status {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #e5e7eb;
       }
 
-      .node-delete:hover {
-        color: #c82333;
+      .node-status.success {
+        background: #22c55e;
+      }
+
+      .node-status.error {
+        background: #ef4444;
+      }
+
+      .node-status.running {
+        background: #3b82f6;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.6;
+          transform: scale(1.1);
+        }
       }
 
       .node-body {
-        font-size: 13px;
-        color: #666;
+        padding: 12px 16px 16px;
+        font-size: 12px;
+        color: #6b7280;
+        background: white;
+        border-radius: 0 0 14px 14px;
+      }
+
+      .node-sub-items {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #f3f4f6;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .node-sub-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 11px;
+        color: #6b7280;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .node-sub-item:hover {
+        background: #f3f4f6;
+        border-color: #d1d5db;
+      }
+
+      .node-sub-item i {
+        font-size: 12px;
+        color: #9ca3af;
+      }
+
+      .node-add-sub {
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        border: 1.5px dashed #d1d5db;
+        border-radius: 8px;
+        color: #9ca3af;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .node-add-sub:hover {
+        background: #f9fafb;
+        border-color: #3b82f6;
+        color: #3b82f6;
       }
 
       .node-field {
@@ -306,49 +618,49 @@
 
       .connection-port {
         position: absolute;
-        width: 12px;
-        height: 12px;
-        background: #0366d6;
-        border: 2px solid white;
+        width: 14px;
+        height: 14px;
+        background: #6b7280;
+        border: 3px solid white;
         border-radius: 50%;
         cursor: crosshair;
         transition: all 0.2s;
         z-index: 100;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
       }
 
       .connection-port:hover {
-        transform: scale(1.5);
-        box-shadow: 0 0 10px rgba(3, 102, 214, 0.5);
+        transform: scale(1.3);
+        background: #3b82f6;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
       }
 
       .port-input {
-        left: -6px;
+        left: -7px;
         top: 50%;
         transform: translateY(-50%);
       }
 
       .port-input:hover {
-        left: -8px;
-        transform: translateY(-50%) scale(1.5);
+        left: -7px;
       }
 
       .port-output {
-        right: -6px;
+        right: -7px;
         top: 50%;
         transform: translateY(-50%);
       }
 
       .port-output:hover {
-        right: -8px;
-        transform: translateY(-50%) scale(1.5);
+        right: -7px;
       }
 
       .properties-panel {
-        width: 300px;
+        width: 280px;
         background: white;
-        border-radius: 10px;
-        padding: 20px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        padding: 16px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         overflow-y: auto;
         flex-shrink: 0;
         max-height: 100%;
@@ -356,18 +668,83 @@
 
       .workflow-toolbar {
         background: white;
-        padding: 15px 20px;
-        border-radius: 10px;
-        margin-bottom: 20px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        padding: 12px 20px;
+        border-bottom: 1px solid #e5e7eb;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 16px;
+      }
+
+      .workflow-title-editable {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1f2937;
+        padding: 6px 12px;
+        border: 2px solid transparent;
+        border-radius: 6px;
+        cursor: text;
+        transition: all 0.2s;
+        min-width: 200px;
+      }
+
+      .workflow-title-editable:hover {
+        background: #f9fafb;
+        border-color: #e5e7eb;
+      }
+
+      .workflow-title-editable:focus {
+        outline: none;
+        background: white;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
       }
 
       .canvas-actions {
         display: flex;
-        gap: 10px;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .btn-group {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        background: #f3f4f6;
+        border-radius: 8px;
+      }
+
+      .canvas-actions .btn {
+        padding: 8px 16px;
+        font-size: 13px;
+        border-radius: 6px;
+        font-weight: 500;
+        transition: all 0.2s;
+      }
+
+      .canvas-actions .btn i {
+        margin-right: 6px;
+      }
+
+      .btn-icon-only {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #e5e7eb;
+        background: white;
+      }
+
+      .btn-icon-only:hover {
+        background: #f9fafb;
+        border-color: #3b82f6;
+        color: #3b82f6;
+      }
+
+      .btn-icon-only i {
+        margin: 0;
       }
 
       .empty-canvas {
@@ -376,15 +753,21 @@
         left: 50%;
         transform: translate(-50%, -50%);
         text-align: center;
-        color: #999;
+        color: #9ca3af;
         pointer-events: none;
         z-index: 2;
       }
 
       .empty-canvas i {
-        font-size: 60px;
-        margin-bottom: 20px;
-        opacity: 0.5;
+        font-size: 64px;
+        margin-bottom: 16px;
+        opacity: 0.3;
+        color: #d1d5db;
+      }
+
+      .empty-canvas p {
+        font-size: 14px;
+        color: #6b7280;
       }
 
       .workflow-list-item {
@@ -446,17 +829,35 @@
 
       svg.connections path {
         fill: none;
-        stroke: #0366d6;
-        stroke-width: 2;
+        stroke: #94a3b8;
+        stroke-width: 2.5;
         pointer-events: all;
         cursor: pointer;
-        transition: all 0.3s ease;
+        transition: all 0.2s ease;
+        stroke-linecap: round;
       }
 
       svg.connections path:hover {
-        stroke: #0256c7;
+        stroke: #3b82f6;
         stroke-width: 3;
-        filter: drop-shadow(0 0 8px rgba(3, 102, 214, 0.5));
+        filter: drop-shadow(0 2px 4px rgba(59, 130, 246, 0.3));
+      }
+
+      svg.connections path.success {
+        stroke: #22c55e;
+      }
+
+      svg.connections path.error {
+        stroke: #ef4444;
+      }
+
+      svg.connections marker {
+        fill: #94a3b8;
+      }
+
+      svg.connections path:hover + marker,
+      svg.connections marker.hover {
+        fill: #3b82f6;
       }
 
       @keyframes dash {
@@ -465,13 +866,30 @@
         }
       }
 
+      @keyframes flowAnimation {
+        0% {
+          stroke-dashoffset: 1000;
+        }
+        100% {
+          stroke-dashoffset: 0;
+        }
+      }
+
       svg.connections path.animated {
-        stroke-dasharray: 5, 5;
+        stroke-dasharray: 10, 5;
         animation: dash 1s linear infinite;
       }
 
+      svg.connections path.flowing {
+        stroke: #3b82f6;
+        stroke-width: 3;
+        stroke-dasharray: 20, 10;
+        animation: flowAnimation 2s linear infinite;
+      }
+
       @keyframes nodeGlow {
-        0%, 100% {
+        0%,
+        100% {
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
         }
         50% {
@@ -487,9 +905,192 @@
         opacity: 0.7;
         transform: scale(0.95);
       }
+
+      /* Node Selector Modal */
+      .node-selector-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+      }
+
+      .node-selector-modal.active {
+        display: flex;
+      }
+
+      .node-selector-content {
+        background: white;
+        border-radius: 12px;
+        width: 600px;
+        max-height: 80vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      .node-selector-header {
+        padding: 20px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .node-selector-search {
+        width: 100%;
+        padding: 10px 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+
+      .node-selector-search:focus {
+        outline: none;
+        border-color: #3b82f6;
+      }
+
+      .node-selector-body {
+        padding: 16px;
+        overflow-y: auto;
+        flex: 1;
+      }
+
+      .node-selector-category {
+        margin-bottom: 20px;
+      }
+
+      .node-selector-category h6 {
+        font-size: 11px;
+        text-transform: uppercase;
+        color: #6b7280;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+
+      .node-selector-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .node-selector-item {
+        padding: 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .node-selector-item:hover {
+        background: #f9fafb;
+        border-color: #3b82f6;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+      }
+
+      .node-selector-item i {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+      }
+
+      .node-selector-item.trigger i {
+        background: #f0fdf4;
+        color: #22c55e;
+      }
+
+      .node-selector-item.action i {
+        background: #eff6ff;
+        color: #3b82f6;
+      }
+
+      .node-selector-item-text {
+        flex: 1;
+      }
+
+      .node-selector-item strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #1f2937;
+      }
+
+      .node-selector-item span {
+        font-size: 11px;
+        color: #6b7280;
+      }
+
+      /* Breadcrumb */
+      .workflow-breadcrumb {
+        padding: 12px 20px;
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+        font-size: 13px;
+        color: #6b7280;
+      }
+
+      .workflow-breadcrumb a {
+        color: #3b82f6;
+        text-decoration: none;
+      }
+
+      .workflow-breadcrumb a:hover {
+        text-decoration: underline;
+      }
+
+      /* Status Bar */
+      .workflow-status-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 32px;
+        background: white;
+        border-top: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        gap: 20px;
+        font-size: 12px;
+        color: #6b7280;
+        z-index: 1000;
+      }
+
+      .status-bar-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .status-bar-item i {
+        font-size: 10px;
+      }
+
+      .status-bar-separator {
+        width: 1px;
+        height: 16px;
+        background: #e5e7eb;
+      }
     </style>
   </head>
   <body>
+    <!-- Breadcrumb -->
+    <div class="workflow-breadcrumb">
+      <a href="/automation"><i class="fas fa-project-diagram"></i> Workflows</a>
+      <span class="mx-2">/</span>
+      <span id="breadcrumbWorkflowName">New Workflow</span>
+    </div>
+
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
       <div class="container-fluid">
@@ -553,162 +1154,311 @@
     </nav>
 
     <!-- Main Content -->
-    <div class="container-fluid mt-4">
+    <div class="container-fluid" style="padding: 0">
       <!-- Workflow Toolbar -->
       <div class="workflow-toolbar">
-        <div>
-          <h5 class="mb-0">
-            <i class="fas fa-project-diagram me-2"></i>
-            <span id="workflowTitle">New Workflow</span>
-          </h5>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <i
+            class="fas fa-project-diagram"
+            style="color: #6b7280; font-size: 18px"
+          ></i>
+          <input
+            type="text"
+            id="workflowTitle"
+            class="workflow-title-editable"
+            value="New Workflow"
+            spellcheck="false"
+          />
         </div>
         <div class="canvas-actions">
-          <button id="newWorkflowBtn" class="btn btn-sm btn-outline-primary">
-            <i class="fas fa-plus"></i> New
+          <div class="btn-group">
+            <button
+              id="saveWorkflowBtn"
+              class="btn btn-sm btn-success"
+              title="Save Workflow (Ctrl+S)"
+            >
+              <i class="fas fa-save"></i> Save
+            </button>
+            <button
+              id="testWorkflowBtn"
+              class="btn btn-sm btn-primary"
+              title="Test Workflow (Ctrl+T)"
+            >
+              <i class="fas fa-play"></i> Test
+            </button>
+          </div>
+          <button
+            id="clearCanvasBtn"
+            class="btn btn-sm btn-icon-only"
+            title="Clear Canvas"
+          >
+            <i class="fas fa-trash"></i>
           </button>
-          <button id="saveWorkflowBtn" class="btn btn-sm btn-success">
-            <i class="fas fa-save"></i> Save
+          <button
+            id="exportWorkflowBtn"
+            class="btn btn-sm btn-icon-only"
+            title="Export Workflow"
+          >
+            <i class="fas fa-download"></i>
           </button>
-          <button id="testWorkflowBtn" class="btn btn-sm btn-warning">
-            <i class="fas fa-play"></i> Test
-          </button>
-          <button id="clearCanvasBtn" class="btn btn-sm btn-outline-danger">
-            <i class="fas fa-trash"></i> Clear
-          </button>
-          <button id="darkModeToggle" class="btn btn-sm btn-outline-secondary">
-            <i class="fas fa-moon"></i> Dark Mode
-          </button>
-          <button id="exportWorkflowBtn" class="btn btn-sm btn-outline-info">
-            <i class="fas fa-download"></i> Export
+          <div style="width: 1px; height: 24px; background: #e5e7eb"></div>
+          <button
+            id="darkModeToggle"
+            class="btn btn-sm btn-icon-only"
+            title="Toggle Dark Mode"
+          >
+            <i class="fas fa-moon"></i>
           </button>
         </div>
       </div>
 
       <!-- Workflow Builder -->
-      <div class="workflow-container">
+      <div class="workflow-container" style="height: calc(100vh - 160px)">
         <!-- Nodes Palette -->
-        <div class="nodes-palette">
-          <h5 class="mb-3">Components</h5>
-
-          <!-- Triggers -->
-          <div class="node-category">
-            <h6>⚡ Triggers</h6>
-            <div class="node-item" data-type="trigger" data-subtype="commit">
-              <i class="fas fa-code-branch text-success"></i>
-              <strong>Commit</strong>
-              <p class="mb-0 small text-muted">On new commit</p>
-            </div>
-            <div class="node-item" data-type="trigger" data-subtype="push">
-              <i class="fas fa-upload text-success"></i>
-              <strong>Push</strong>
-              <p class="mb-0 small text-muted">On push event</p>
-            </div>
-            <div class="node-item" data-type="trigger" data-subtype="pull_request">
-              <i class="fas fa-code-branch text-success"></i>
-              <strong>Pull Request</strong>
-              <p class="mb-0 small text-muted">On PR created</p>
-            </div>
-            <div class="node-item" data-type="trigger" data-subtype="issue">
-              <i class="fas fa-exclamation-circle text-success"></i>
-              <strong>Issue</strong>
-              <p class="mb-0 small text-muted">On issue created</p>
-            </div>
-            <div class="node-item" data-type="trigger" data-subtype="release">
-              <i class="fas fa-tag text-success"></i>
-              <strong>Release</strong>
-              <p class="mb-0 small text-muted">On new release</p>
-            </div>
-            <div class="node-item" data-type="trigger" data-subtype="star">
-              <i class="fas fa-star text-success"></i>
-              <strong>Star</strong>
-              <p class="mb-0 small text-muted">On repo starred</p>
-            </div>
-            <div class="node-item" data-type="trigger" data-subtype="fork">
-              <i class="fas fa-code-fork text-success"></i>
-              <strong>Fork</strong>
-              <p class="mb-0 small text-muted">On repo forked</p>
-            </div>
+        <div class="nodes-palette" id="nodesPalette">
+          <div class="sidebar-toggle" id="sidebarToggle">
+            <i class="fas fa-chevron-left"></i>
           </div>
 
-          <!-- Actions -->
-          <div class="node-category">
-            <h6>🎯 Actions</h6>
-            <div class="node-item" data-type="action" data-subtype="discord_alert">
-              <i class="fab fa-discord text-primary"></i>
-              <strong>Discord Alert</strong>
-              <p class="mb-0 small text-muted">Send to Discord</p>
-            </div>
-            <div class="node-item" data-type="action" data-subtype="email">
-              <i class="fas fa-envelope text-primary"></i>
-              <strong>Send Email</strong>
-              <p class="mb-0 small text-muted">Email notification</p>
-            </div>
-            <div class="node-item" data-type="action" data-subtype="webhook">
-              <i class="fas fa-link text-primary"></i>
-              <strong>Webhook</strong>
-              <p class="mb-0 small text-muted">Call custom URL</p>
-            </div>
-            <div class="node-item" data-type="action" data-subtype="slack">
-              <i class="fab fa-slack text-primary"></i>
-              <strong>Slack Alert</strong>
-              <p class="mb-0 small text-muted">Send to Slack</p>
-            </div>
-            <div class="node-item" data-type="action" data-subtype="teams">
-              <i class="fab fa-microsoft text-primary"></i>
-              <strong>MS Teams</strong>
-              <p class="mb-0 small text-muted">Send to Teams</p>
-            </div>
-            <div class="node-item" data-type="action" data-subtype="custom">
-              <i class="fas fa-cog text-primary"></i>
-              <strong>Custom HTTP</strong>
-              <p class="mb-0 small text-muted">Custom request</p>
-            </div>
-          </div>
-            <div class="node-item" data-type="action" data-subtype="webhook">
-              <i class="fas fa-link text-primary"></i>
-              <strong>Webhook</strong>
-              <p class="mb-0 small text-muted">Call custom URL</p>
-            </div>
+          <h5
+            class="mb-3"
+            style="font-size: 14px; font-weight: 600; color: #1f2937"
+          >
+            Components
+          </h5>
+
+          <!-- Search Bar -->
+          <div
+            class="palette-search"
+            style="position: relative; margin-bottom: 16px"
+          >
+            <i class="fas fa-search"></i>
+            <input
+              type="text"
+              id="paletteSearchInput"
+              placeholder="Search nodes..."
+            />
           </div>
 
-          <hr />
+          <div class="palette-content">
+            <!-- Triggers -->
+            <div class="node-category">
+              <h6>⚡ TRIGGERS</h6>
+              <div class="node-item" data-type="trigger" data-subtype="commit">
+                <i class="fas fa-code-branch text-success"></i>
+                <div class="node-item-content">
+                  <strong>Commit</strong>
+                  <p>On new commit</p>
+                </div>
+              </div>
+              <div class="node-item" data-type="trigger" data-subtype="push">
+                <i class="fas fa-upload text-success"></i>
+                <div class="node-item-content">
+                  <strong>Push</strong>
+                  <p>On push event</p>
+                </div>
+              </div>
+              <div
+                class="node-item"
+                data-type="trigger"
+                data-subtype="pull_request"
+              >
+                <i class="fas fa-code-branch text-success"></i>
+                <div class="node-item-content">
+                  <strong>Pull Request</strong>
+                  <p>On PR created</p>
+                </div>
+              </div>
+              <div class="node-item" data-type="trigger" data-subtype="issue">
+                <i class="fas fa-exclamation-circle text-success"></i>
+                <div class="node-item-content">
+                  <strong>Issue</strong>
+                  <p>On issue created</p>
+                </div>
+              </div>
+              <div class="node-item" data-type="trigger" data-subtype="release">
+                <i class="fas fa-tag text-success"></i>
+                <div class="node-item-content">
+                  <strong>Release</strong>
+                  <p>On new release</p>
+                </div>
+              </div>
+              <div class="node-item" data-type="trigger" data-subtype="star">
+                <i class="fas fa-star text-success"></i>
+                <div class="node-item-content">
+                  <strong>Star</strong>
+                  <p>On repo starred</p>
+                </div>
+              </div>
+              <div class="node-item" data-type="trigger" data-subtype="fork">
+                <i class="fas fa-code-fork text-success"></i>
+                <div class="node-item-content">
+                  <strong>Fork</strong>
+                  <p>On repo forked</p>
+                </div>
+              </div>
+            </div>
 
-          <!-- Saved Workflows -->
-          <h6 class="text-muted">📋 My Workflows</h6>
-          <div id="workflowsList"></div>
+            <!-- Actions -->
+            <div class="node-category">
+              <h6>🎯 ACTIONS</h6>
+              <div
+                class="node-item"
+                data-type="action"
+                data-subtype="discord_alert"
+              >
+                <i class="fab fa-discord text-primary"></i>
+                <div class="node-item-content">
+                  <strong>Discord Alert</strong>
+                  <p>Send to Discord</p>
+                </div>
+              </div>
+              <div class="node-item" data-type="action" data-subtype="email">
+                <i class="fas fa-envelope text-primary"></i>
+                <div class="node-item-content">
+                  <strong>Send Email</strong>
+                  <p>Email notification</p>
+                </div>
+              </div>
+              <div class="node-item" data-type="action" data-subtype="webhook">
+                <i class="fas fa-link text-primary"></i>
+                <div class="node-item-content">
+                  <strong>Webhook</strong>
+                  <p>Call custom URL</p>
+                </div>
+              </div>
+              <div class="node-item" data-type="action" data-subtype="slack">
+                <i class="fab fa-slack text-primary"></i>
+                <div class="node-item-content">
+                  <strong>Slack Alert</strong>
+                  <p>Send to Slack</p>
+                </div>
+              </div>
+              <div class="node-item" data-type="action" data-subtype="teams">
+                <i class="fab fa-microsoft text-primary"></i>
+                <div class="node-item-content">
+                  <strong>MS Teams</strong>
+                  <p>Send to Teams</p>
+                </div>
+              </div>
+              <div class="node-item" data-type="action" data-subtype="custom">
+                <i class="fas fa-cog text-primary"></i>
+                <div class="node-item-content">
+                  <strong>Custom HTTP</strong>
+                  <p>Custom request</p>
+                </div>
+              </div>
+              <div class="node-item" data-type="action" data-subtype="console">
+                <i class="fas fa-terminal text-success"></i>
+                <div class="node-item-content">
+                  <strong>Console Log</strong>
+                  <p>Print to console</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Saved Workflows -->
+            <div class="mt-4">
+              <h6 class="text-muted" style="font-size: 11px">
+                📋 MY WORKFLOWS
+              </h6>
+            </div>
+            <div id="workflowsList"></div>
+          </div>
+          <!-- Close palette-content -->
         </div>
 
         <!-- Canvas Area -->
-        <div class="canvas-area" id="canvasArea">
-          <div class="canvas-bg"></div>
-          <svg class="connections" id="connectionsCanvas"></svg>
-          <div class="canvas-content" id="canvasContent">
+        <div
+          class="canvas-area"
+          id="canvasArea"
+          style="
+            flex: 1 !important;
+            display: block !important;
+            background: #ffffff !important;
+            position: relative !important;
+            height: 100% !important;
+            min-height: 500px !important;
+          "
+        >
+          <div
+            class="canvas-bg"
+            style="
+              position: absolute;
+              width: 100%;
+              height: 100%;
+              pointer-events: none;
+              z-index: 1;
+            "
+          ></div>
+          <svg
+            class="connections"
+            id="connectionsCanvas"
+            style="
+              position: absolute;
+              width: 100%;
+              height: 100%;
+              pointer-events: none;
+              z-index: 50;
+            "
+          ></svg>
+          <div
+            class="canvas-content"
+            id="canvasContent"
+            style="
+              position: absolute;
+              width: 100%;
+              height: 100%;
+              top: 0;
+              left: 0;
+              z-index: 100;
+            "
+          >
             <div class="empty-canvas">
               <i class="fas fa-project-diagram"></i>
               <p>Drag and drop components to build your automation workflow</p>
             </div>
           </div>
-          
+
           <!-- Canvas Controls -->
           <div class="canvas-controls">
-            <div class="canvas-control-btn" id="zoomInBtn" title="Zoom In (Ctrl++)">
+            <div
+              class="canvas-control-btn"
+              id="zoomInBtn"
+              title="Zoom In (Ctrl++)"
+            >
               <i class="fas fa-plus"></i>
             </div>
             <div class="zoom-level" id="zoomLevel">100%</div>
-            <div class="canvas-control-btn" id="zoomOutBtn" title="Zoom Out (Ctrl+-)">
+            <div
+              class="canvas-control-btn"
+              id="zoomOutBtn"
+              title="Zoom Out (Ctrl+-)"
+            >
               <i class="fas fa-minus"></i>
             </div>
-            <div class="canvas-control-btn" id="resetZoomBtn" title="Reset Zoom (Ctrl+0)">
+            <div
+              class="canvas-control-btn"
+              id="resetZoomBtn"
+              title="Reset Zoom (Ctrl+0)"
+            >
               <i class="fas fa-expand"></i>
             </div>
-            <div class="canvas-control-btn" id="fitToScreenBtn" title="Fit to Screen">
+            <div
+              class="canvas-control-btn"
+              id="fitToScreenBtn"
+              title="Fit to Screen"
+            >
               <i class="fas fa-compress"></i>
             </div>
           </div>
         </div>
 
         <!-- Properties Panel -->
-        <div class="properties-panel">
+        <div
+          class="properties-panel"
+          style="flex-shrink: 0 !important; width: 280px !important"
+        >
           <h5 class="mb-3">Properties</h5>
           <div id="propertiesContent">
             <p class="text-muted text-center">
@@ -793,7 +1543,315 @@
       </div>
     </div>
 
+    <!-- Node Selector Modal -->
+    <div class="node-selector-modal" id="nodeSelectorModal">
+      <div class="node-selector-content">
+        <div class="node-selector-header">
+          <input
+            type="text"
+            class="node-selector-search"
+            placeholder="Search nodes..."
+            id="nodeSearchInput"
+          />
+        </div>
+        <div class="node-selector-body" id="nodeSelectorBody">
+          <div class="node-selector-category">
+            <h6>⚡ TRIGGERS</h6>
+            <div class="node-selector-grid">
+              <div
+                class="node-selector-item trigger"
+                data-type="trigger"
+                data-subtype="star"
+              >
+                <i class="fas fa-star"></i>
+                <div class="node-selector-item-text">
+                  <strong>Star</strong>
+                  <span>On repo starred</span>
+                </div>
+              </div>
+              <div
+                class="node-selector-item trigger"
+                data-type="trigger"
+                data-subtype="push"
+              >
+                <i class="fas fa-upload"></i>
+                <div class="node-selector-item-text">
+                  <strong>Push</strong>
+                  <span>On push event</span>
+                </div>
+              </div>
+              <div
+                class="node-selector-item trigger"
+                data-type="trigger"
+                data-subtype="pull_request"
+              >
+                <i class="fas fa-code-branch"></i>
+                <div class="node-selector-item-text">
+                  <strong>Pull Request</strong>
+                  <span>On PR created</span>
+                </div>
+              </div>
+              <div
+                class="node-selector-item trigger"
+                data-type="trigger"
+                data-subtype="issue"
+              >
+                <i class="fas fa-exclamation-circle"></i>
+                <div class="node-selector-item-text">
+                  <strong>Issue</strong>
+                  <span>On issue created</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="node-selector-category">
+            <h6>🎯 ACTIONS</h6>
+            <div class="node-selector-grid">
+              <div
+                class="node-selector-item action"
+                data-type="action"
+                data-subtype="console"
+              >
+                <i class="fas fa-terminal"></i>
+                <div class="node-selector-item-text">
+                  <strong>Console Log</strong>
+                  <span>Print to console</span>
+                </div>
+              </div>
+              <div
+                class="node-selector-item action"
+                data-type="action"
+                data-subtype="discord_alert"
+              >
+                <i class="fab fa-discord"></i>
+                <div class="node-selector-item-text">
+                  <strong>Discord</strong>
+                  <span>Send to Discord</span>
+                </div>
+              </div>
+              <div
+                class="node-selector-item action"
+                data-type="action"
+                data-subtype="slack"
+              >
+                <i class="fab fa-slack"></i>
+                <div class="node-selector-item-text">
+                  <strong>Slack</strong>
+                  <span>Send to Slack</span>
+                </div>
+              </div>
+              <div
+                class="node-selector-item action"
+                data-type="action"
+                data-subtype="email"
+              >
+                <i class="fas fa-envelope"></i>
+                <div class="node-selector-item-text">
+                  <strong>Email</strong>
+                  <span>Send email</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="workflow-status-bar">
+      <div class="status-bar-item">
+        <i class="fas fa-circle text-success"></i>
+        <span>Ready</span>
+      </div>
+      <div class="status-bar-separator"></div>
+      <div class="status-bar-item">
+        <i class="fas fa-cubes"></i>
+        <span id="statusNodeCount">0 nodes</span>
+      </div>
+      <div class="status-bar-separator"></div>
+      <div class="status-bar-item">
+        <i class="fas fa-clock"></i>
+        <span id="statusLastSaved">Never saved</span>
+      </div>
+      <div class="status-bar-separator"></div>
+      <div class="status-bar-item">
+        <i class="fas fa-code-branch"></i>
+        <span>main</span>
+      </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/workflow.js"></script>
+    <script>
+      // Sidebar toggle
+      document
+        .getElementById("sidebarToggle")
+        .addEventListener("click", function () {
+          const sidebar = document.getElementById("nodesPalette");
+          const icon = this.querySelector("i");
+          sidebar.classList.toggle("collapsed");
+          if (sidebar.classList.contains("collapsed")) {
+            icon.className = "fas fa-chevron-right";
+          } else {
+            icon.className = "fas fa-chevron-left";
+          }
+        });
+
+      // Palette search functionality
+      document
+        .getElementById("paletteSearchInput")
+        .addEventListener("input", function (e) {
+          const searchTerm = e.target.value.toLowerCase();
+          const nodeItems = document.querySelectorAll(".node-item");
+          const categories = document.querySelectorAll(".node-category");
+
+          nodeItems.forEach((item) => {
+            const text = item.textContent.toLowerCase();
+            if (text.includes(searchTerm)) {
+              item.style.display = "flex";
+            } else {
+              item.style.display = "none";
+            }
+          });
+
+          // Hide empty categories
+          categories.forEach((category) => {
+            const visibleItems = category.querySelectorAll(
+              ".node-item:not([style*='display: none'])"
+            );
+            if (visibleItems.length === 0 && searchTerm !== "") {
+              category.style.display = "none";
+            } else {
+              category.style.display = "block";
+            }
+          });
+        });
+
+      // Canvas panning
+      const canvasArea = document.getElementById("canvasArea");
+      const canvasContent = document.getElementById("canvasContent");
+      let isPanning = false;
+      let startX, startY, scrollLeft, scrollTop;
+
+      canvasArea.addEventListener("mousedown", function (e) {
+        if (
+          e.target === canvasArea ||
+          e.target.classList.contains("canvas-bg") ||
+          e.target.classList.contains("empty-canvas")
+        ) {
+          isPanning = true;
+          canvasArea.classList.add("panning");
+          startX = e.pageX;
+          startY = e.pageY;
+          scrollLeft = canvasContent.style.transform || "translate(0px, 0px)";
+          const matches = scrollLeft.match(
+            /translate\((-?\d+(?:\.\d+)?)px,\s*(-?\d+(?:\.\d+)?)px\)/
+          );
+          scrollLeft = matches ? parseFloat(matches[1]) : 0;
+          scrollTop = matches ? parseFloat(matches[2]) : 0;
+        }
+      });
+
+      canvasArea.addEventListener("mousemove", function (e) {
+        if (!isPanning) return;
+        e.preventDefault();
+        const x = e.pageX - startX;
+        const y = e.pageY - startY;
+        canvasContent.style.transform = `translate(${scrollLeft + x}px, ${
+          scrollTop + y
+        }px)`;
+      });
+
+      canvasArea.addEventListener("mouseup", function () {
+        isPanning = false;
+        canvasArea.classList.remove("panning");
+      });
+
+      canvasArea.addEventListener("mouseleave", function () {
+        isPanning = false;
+        canvasArea.classList.remove("panning");
+      });
+
+      // Double-click canvas to add node
+      canvasArea.addEventListener("dblclick", function (e) {
+        if (
+          e.target === canvasArea ||
+          e.target.classList.contains("canvas-bg") ||
+          e.target.classList.contains("empty-canvas")
+        ) {
+          modal.classList.add("active");
+        }
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", function (e) {
+        // Ctrl+S to save
+        if (e.ctrlKey && e.key === "s") {
+          e.preventDefault();
+          document.getElementById("saveWorkflowBtn").click();
+        }
+        // Ctrl+T to test
+        if (e.ctrlKey && e.key === "t") {
+          e.preventDefault();
+          document.getElementById("testWorkflowBtn").click();
+        }
+        // Escape to close modal
+        if (e.key === "Escape") {
+          modal.classList.remove("active");
+        }
+      });
+
+      // Node selector modal
+      const modal = document.getElementById("nodeSelectorModal");
+      const nodeSelectorItems = document.querySelectorAll(
+        ".node-selector-item"
+      );
+
+      // Close modal on outside click
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) {
+          modal.classList.remove("active");
+        }
+      });
+
+      // Node selector item click
+      nodeSelectorItems.forEach((item) => {
+        item.addEventListener("click", function () {
+          const type = this.dataset.type;
+          const subtype = this.dataset.subtype;
+          // Create node at center of canvas
+          if (window.createNode) {
+            window.createNode(type, subtype, 400, 300);
+          }
+          modal.classList.remove("active");
+        });
+      });
+
+      // Search functionality
+      document
+        .getElementById("nodeSearchInput")
+        .addEventListener("input", function (e) {
+          const searchTerm = e.target.value.toLowerCase();
+          nodeSelectorItems.forEach((item) => {
+            const text = item.textContent.toLowerCase();
+            if (text.includes(searchTerm)) {
+              item.style.display = "flex";
+            } else {
+              item.style.display = "none";
+            }
+          });
+        });
+
+      // Update node count
+      function updateNodeCount() {
+        const count = document.querySelectorAll(".workflow-node").length;
+        document.getElementById(
+          "statusNodeCount"
+        ).textContent = `${count} node${count !== 1 ? "s" : ""}`;
+      }
+
+      // Call update every second
+      setInterval(updateNodeCount, 1000);
+    </script>
   </body>
 </html>
